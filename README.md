@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CreditSea Loan Management System
 
-## Getting Started
+End-to-end LMS implementation with:
+- `frontend`: Next.js + TypeScript + Tailwind
+- `backend`: Express + TypeScript + MongoDB + JWT auth
 
-First, run the development server:
+## Features
+
+- Borrower journey: signup/login -> personal details + BRE -> salary slip upload -> loan apply
+- BRE rules on server:
+  - Age between 23 and 50
+  - Salary >= 25,000
+  - Valid PAN format
+  - Employment mode cannot be unemployed
+- Loan calculator: fixed 12% p.a simple interest
+- Ops dashboard modules:
+  - Sales
+  - Sanction (approve/reject)
+  - Disbursement (mark disbursed)
+  - Collection (record payment with unique UTR)
+- Auto-close loan once total repayment is fully paid
+- RBAC on frontend and backend
+- Seed script with one user per role
+
+## Folder Structure
+
+- `frontend/` - borrower portal + operations dashboard UI
+- `backend/` - auth, borrower APIs, ops APIs, models, seed script
+
+## Setup
+
+### 1) Backend
 
 ```bash
+cd backend
+npm install
+cp .env.example .env
+npm run seed
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Backend runs on `http://localhost:4000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 2) Frontend
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+cd frontend
+npm install
+cp .env.example .env.local
+npm run dev
+```
 
-## Learn More
+Frontend runs on `http://localhost:3000`.
 
-To learn more about Next.js, take a look at the following resources:
+## Environment Variables
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### `backend/.env`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `PORT=4000`
+- `MONGODB_URI=mongodb://127.0.0.1:27017/creditsea_lms`
+- `JWT_SECRET=change-me`
+- `FRONTEND_URL=http://localhost:3000`
+- `UPLOAD_DIR=uploads`
 
-## Deploy on Vercel
+### `frontend/.env.local`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `NEXT_PUBLIC_API_URL=http://localhost:4000`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Test Credentials (seeded)
+
+- ADMIN: `admin@creditsea.test` / `Admin@123`
+- SALES: `sales@creditsea.test` / `Sales@123`
+- SANCTION: `sanction@creditsea.test` / `Sanction@123`
+- DISBURSEMENT: `disbursement@creditsea.test` / `Disbursement@123`
+- COLLECTION: `collection@creditsea.test` / `Collection@123`
+- BORROWER: `borrower@creditsea.test` / `Borrower@123`
+
+## Demo Flow Checklist (3-5 mins)
+
+1. Login as borrower and show BRE fail case
+2. Correct details and pass BRE
+3. Upload salary slip and apply loan
+4. Login as sanction user and approve loan
+5. Login as disbursement user and disburse
+6. Login as collection user and record payments with UTR
+7. Show loan auto-closes after full repayment
+8. Show role restrictions (forbidden API/UI access)
